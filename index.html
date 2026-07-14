@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球南方电影市场 · 按大洲分类 · 统一美元</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0c0c0a;--bg2:#141412;--bg3:#1c1c18;--border:#2a2a24;
+  --text:#f0ede4;--muted:#a8a49a;--faint:#3a3a32;
+  --china:#ef4444;--india:#f97316;--indonesia:#60a5fa;
+  --nigeria:#22d3a0;--egypt:#e879f9;--southafrica:#a3e635;
+  --brazil:#34d399;--mexico:#a78bfa;--argentina:#38bdf8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans SC',sans-serif;font-weight:400;line-height:1.6;}
+
+.hero{padding:100px 64px 80px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent 79px,var(--border) 79px,var(--border) 80px),
+             repeating-linear-gradient(0deg,transparent 0,transparent 79px,var(--border) 79px,var(--border) 80px);
+  opacity:0.22;}
+.hero-inner{position:relative;z-index:1;}
+.eyebrow{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:24px;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(40px,7vw,96px);font-weight:900;line-height:.93;letter-spacing:-.025em;margin-bottom:32px;}
+.hero h1 em{font-style:italic;}
+.hero-desc{font-size:15px;color:var(--muted);max-width:580px;line-height:1.8;margin-bottom:24px;}
+.market-chart{margin:34px 0 34px;max-width:980px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:24px 0 22px;}
+.chart-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px;}
+.chart-title{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text);}
+.chart-note{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);text-align:right;max-width:360px;line-height:1.6;}
+.share-bars{display:flex;flex-direction:column;gap:10px;}
+.share-row{display:grid;grid-template-columns:112px 1fr 96px 64px;align-items:center;gap:14px;}
+.share-country{font-family:'Space Mono',monospace;font-size:11px;color:var(--text);}
+.share-track{height:14px;background:var(--border);position:relative;overflow:hidden;}
+.share-fill{height:100%;min-width:2px;}
+.share-value{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;text-align:right;}
+.share-pct{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);text-align:right;}
+.fx-box{border:1px solid var(--border);padding:14px 20px;margin-bottom:36px;display:inline-block;}
+.fx-box-title{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.fx-grid{display:flex;gap:24px;flex-wrap:wrap;}
+.fx-item{font-family:'Space Mono',monospace;font-size:11px;color:var(--text);}
+.fx-item span{color:var(--muted);font-size:10px;}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.pill{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.1em;padding:6px 14px;border:1px solid;border-radius:999px;text-decoration:none;transition:opacity .15s;}
+.pill:hover{opacity:.7;}
+
+.continent-divider{padding:28px 64px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:90;}
+.continent-label{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;}
+.continent-sub{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+.continent-rank{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.rank-pill{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;padding:4px 10px;border:1px solid var(--border);border-radius:2px;}
+
+.country-section{border-bottom:1px solid var(--border);}
+.country-header{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);}
+.chl{padding:48px 64px;border-right:1px solid var(--border);}
+.chr{padding:48px 64px;display:flex;flex-direction:column;gap:24px;}
+.country-rank-badge{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;padding:4px 12px;border:1px solid var(--border);color:var(--muted);display:inline-block;margin-bottom:12px;}
+.country-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:12px;}
+.country-name{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,64px);font-weight:900;line-height:1;letter-spacing:-.02em;margin-bottom:8px;}
+.country-sub{font-size:15px;color:var(--muted);line-height:1.7;max-width:380px;}
+.stat-row{display:flex;flex-direction:column;gap:20px;}
+.stat-val{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;line-height:1;}
+.stat-key{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+.stat-orig{font-family:'Space Mono',monospace;font-size:9px;color:var(--faint);margin-top:3px;}
+.src{display:inline-flex;align-items:center;gap:4px;font-family:'Space Mono',monospace;font-size:8.5px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--faint);padding-bottom:1px;margin-top:4px;transition:color .15s;}
+.src::before{content:"↗ ";}
+.src:hover{color:var(--text);}
+
+.trend-section{padding:40px 64px;border-bottom:1px solid var(--border);background:var(--bg2);}
+.trend-section>.slabel{font-size:13px;font-weight:700;color:var(--text);margin-bottom:28px;}
+.slabel{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.tbars{display:flex;flex-direction:column;gap:16px;}
+.trow{display:flex;align-items:center;gap:14px;}
+.tyear{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);width:44px;flex-shrink:0;}
+.ttrack{flex:1;height:8px;background:var(--border);}
+.tfill{height:100%;transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+.tnum{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;width:110px;text-align:right;flex-shrink:0;}
+.torig{font-family:'Space Mono',monospace;font-size:9px;color:var(--faint);width:130px;flex-shrink:0;line-height:1.5;}
+.tnote{font-size:12px;color:var(--muted);width:130px;flex-shrink:0;}
+
+.movies-section{padding:40px 64px;border-bottom:1px solid var(--border);}
+.movies-section>.slabel,.movies-section>div>.slabel{font-size:12px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:.02em;}
+.mgrid{display:flex;flex-direction:column;gap:1px;background:var(--border);border:1px solid var(--border);}
+.mrow{display:grid;grid-template-columns:36px 1fr 150px 110px 100px;background:var(--bg2);transition:background .15s;}
+.mrow:hover{background:var(--bg3);}
+.mrow.hdr{background:var(--bg3);border-bottom:1px solid var(--border);}
+.mc{padding:15px 16px;font-size:14px;border-right:1px solid var(--border);display:flex;align-items:center;}
+.mc:last-child{border-right:none;}
+.mrow.hdr .mc{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.rnk{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);}
+.mt{font-weight:500;line-height:1.4;flex-direction:column;align-items:flex-start;gap:3px;}
+.mt .orig{font-size:12px;color:#c0bbb0;font-weight:400;}
+.mg{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex-direction:column;align-items:flex-start;gap:2px;}
+.mg .fxs{font-family:'Space Mono',monospace;font-size:9px;color:var(--faint);font-weight:400;}
+.bdg{display:inline-block;font-family:'Space Mono',monospace;font-size:9px;padding:3px 9px;border-radius:2px;letter-spacing:.06em;font-weight:700;}
+.dom{background:#1a2e1a;color:#22d3a0;}
+.imp{background:#1a1a2e;color:#60a5fa;}
+.note-row{background:var(--bg3);grid-column:1/-1;font-size:13px;color:var(--muted);padding:14px 16px;line-height:1.6;}
+
+.dlabel{padding:16px 64px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;}
+.dlabel::after{content:'';flex:1;height:1px;background:var(--border);}
+
+.footer{padding:36px 64px;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--border);}
+
+@media(max-width:768px){
+  .hero,.chl,.chr,.trend-section,.movies-section{padding:32px 24px;}
+  .continent-divider,.dlabel,.footer{padding:20px 24px;}
+  .country-header{grid-template-columns:1fr;}
+  .chl{border-right:none;}
+  .mrow{grid-template-columns:28px 1fr 90px 70px 60px;}
+  .chart-head{display:block;}
+  .chart-note{text-align:left;margin-top:8px;}
+  .share-row{grid-template-columns:82px 1fr 74px;gap:10px;}
+  .share-pct{display:none;}
+  .share-value{font-size:16px;}
+  .torig,.tnote,.continent-rank{display:none;}
+}
+</style>
+</head>
+<body>
+
+<section class="hero">
+<div class="hero-inner">
+  <div class="eyebrow">Global South Film Market · By Continent · All Figures Unified in USD · 2023–2025</div>
+  <h1>全球南方<br><em style="color:#f97316">电影市场</em><br>大洲分类</h1>
+  <p class="hero-desc">按大洲分组，每洲前三大市场：人口、票房三年趋势、Top影片（国产/进口·来源国·类型）。<strong style="color:var(--text)">所有货币统一换算为美元</strong>，原始货币以小字标注。每项数据附来源链接。</p>
+  <div class="market-chart" aria-label="各国家电影市场规模美元对比">
+    <div class="chart-head">
+      <div class="chart-title">Market Share by Country · USD</div>
+      <div class="chart-note">按本页最新可比院线票房/预测值估算，总样本约 $11.55B；条形宽度代表九国样本内份额。</div>
+    </div>
+    <div class="share-bars">
+      <div class="share-row"><div class="share-country">China</div><div class="share-track"><div class="share-fill" style="width:100%;background:#ef4444"></div></div><div class="share-value" style="color:#ef4444">$8.0B+</div><div class="share-pct">69.3%</div></div>
+      <div class="share-row"><div class="share-country">India</div><div class="share-track"><div class="share-fill" style="width:19.9%;background:#f97316"></div></div><div class="share-value" style="color:#f97316">$1.59B</div><div class="share-pct">13.8%</div></div>
+      <div class="share-row"><div class="share-country">Mexico</div><div class="share-track"><div class="share-fill" style="width:10.8%;background:#a78bfa"></div></div><div class="share-value" style="color:#a78bfa">$867M</div><div class="share-pct">7.5%</div></div>
+      <div class="share-row"><div class="share-country">Brazil</div><div class="share-track"><div class="share-fill" style="width:5.8%;background:#34d399"></div></div><div class="share-value" style="color:#34d399">$467M</div><div class="share-pct">4.0%</div></div>
+      <div class="share-row"><div class="share-country">Indonesia</div><div class="share-track"><div class="share-fill" style="width:4.9%;background:#60a5fa"></div></div><div class="share-value" style="color:#60a5fa">$392M</div><div class="share-pct">3.4%</div></div>
+      <div class="share-row"><div class="share-country">Argentina</div><div class="share-track"><div class="share-fill" style="width:1.4%;background:#38bdf8"></div></div><div class="share-value" style="color:#38bdf8">$108M</div><div class="share-pct">0.9%</div></div>
+      <div class="share-row"><div class="share-country">South Africa</div><div class="share-track"><div class="share-fill" style="width:.8%;background:#a3e635"></div></div><div class="share-value" style="color:#a3e635">$64.7M</div><div class="share-pct">0.6%</div></div>
+      <div class="share-row"><div class="share-country">Egypt</div><div class="share-track"><div class="share-fill" style="width:.6%;background:#e879f9"></div></div><div class="share-value" style="color:#e879f9">$50M</div><div class="share-pct">0.4%</div></div>
+      <div class="share-row"><div class="share-country">Nigeria</div><div class="share-track"><div class="share-fill" style="width:.2%;background:#22d3a0"></div></div><div class="share-value" style="color:#22d3a0">$9.75M</div><div class="share-pct">0.1%</div></div>
+    </div>
+  </div>
+  <div class="fx-box">
+    <div class="fx-box-title">汇率说明 · 2025年全年均值</div>
+    <div class="fx-grid">
+      <div class="fx-item">¥7.19 CNY <span>= $1</span></div>
+      <div class="fx-item">₹84 INR <span>= $1</span></div>
+      <div class="fx-item">₦1,600 NGN <span>= $1</span></div>
+      <div class="fx-item">R$5.8 BRL <span>= $1</span></div>
+      <div class="fx-item">MXN 18 <span>= $1</span></div>
+    </div>
+  </div>
+  <div class="hero-pills">
+    <a class="pill" style="color:#ef4444;border-color:#ef4444" href="#asia">亚洲</a>
+    <a class="pill" style="color:#ef4444;border-color:#ef4444" href="#china">🇨🇳 中国</a>
+    <a class="pill" style="color:#f97316;border-color:#f97316" href="#india">🇮🇳 印度</a>
+    <a class="pill" style="color:#60a5fa;border-color:#60a5fa" href="#indonesia">🇮🇩 印尼</a>
+    <a class="pill" style="color:#22d3a0;border-color:#22d3a0" href="#africa">非洲</a>
+    <a class="pill" style="color:#22d3a0;border-color:#22d3a0" href="#nigeria">🇳🇬 尼日利亚</a>
+    <a class="pill" style="color:#e879f9;border-color:#e879f9" href="#egypt">🇪🇬 埃及</a>
+    <a class="pill" style="color:#a3e635;border-color:#a3e635" href="#southafrica">🇿🇦 南非</a>
+    <a class="pill" style="color:#34d399;border-color:#34d399" href="#latam">拉丁美洲</a>
+    <a class="pill" style="color:#34d399;border-color:#34d399" href="#brazil">🇧🇷 巴西</a>
+    <a class="pill" style="color:#a78bfa;border-color:#a78bfa" href="#mexico">🇲🇽 墨西哥</a>
+    <a class="pill" style="color:#38bdf8;border-color:#38bdf8" href="#argentina">🇦🇷 阿根廷</a>
+  </div>
+</div>
+</section>
+
+<!-- ════ ASIA ════ -->
+<div class="continent-divider" id="asia">
+  <div><div class="continent-label" style="color:#ef4444">亚洲</div><div class="continent-sub">全球最大电影市场聚集地</div></div>
+  <div class="continent-rank">
+    <span class="rank-pill" style="color:#ef4444;border-color:#ef4444">#1 中国 $7.73B</span>
+    <span class="rank-pill" style="color:#f97316;border-color:#f97316">#2 印度 $1.50B</span>
+    <span class="rank-pill" style="color:#60a5fa;border-color:#60a5fa">#3 印尼 $392M</span>
+  </div>
+</div>
+
+<div class="dlabel" id="china" style="color:#ef4444">🇨🇳 China · 中国 · 亚洲 #1</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">亚洲 #1 · 全球 #2</div>
+      <div class="country-tag" style="color:#ef4444">East Asia · 86,300 Screens</div>
+      <div class="country-name" style="color:#ef4444">中国</div>
+      <div class="country-sub">全球第二大电影市场，本土片主导（78.7%），86,300块银幕为全球最多。2025年哪吒2单片创$2.21B全球纪录。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">14.2亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/china-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">$7.73B</div><div class="stat-key">2023年院线票房（+83% YoY）</div><div class="stat-orig">¥54.9亿元 ÷ ¥7.1/$ ≈ $7.73B</div><a class="src" href="https://variety.com/2024/film/news/china-box-office-2023-surge-1235860299/amp" target="_blank">Variety · China BO 2023</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">$5.81B</div><div class="stat-key">2024年院线票房（−23% YoY）</div><div class="stat-orig">¥42.5亿元 ÷ ¥7.32/$ ≈ $5.81B</div><a class="src" href="https://www.screendaily.com/news/china-box-office-falls-23-to-58bn-in-2024/5200502.article" target="_blank">Screen Daily · China BO 2024</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">$8B+</div><div class="stat-key">2025年院线票房（哪吒2强力拉动）</div><div class="stat-orig">¥57亿+元预估 ÷ ¥7.19/$ ≈ $8B+</div><a class="src" href="https://www.hollywoodreporter.com/movies/movie-features/china-box-office-rebounds-films-gain-global-reach-ne-zha-2-1236422510/" target="_blank">Hollywood Reporter</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:97%;background:#ef4444;opacity:.6"></div></div><div class="tnum" style="color:#ef4444">$7.73B</div><div class="torig">原始：¥54.9亿元</div><div class="tnote">+83% · 本土片84%</div><a class="src" href="https://variety.com/2024/film/news/china-box-office-2023-surge-1235860299/amp" target="_blank">Variety</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:75%;background:#ef4444;opacity:.8"></div></div><div class="tnum" style="color:#ef4444">$5.81B</div><div class="torig">原始：¥42.5亿元</div><div class="tnote">−23% · 10亿入场</div><a class="src" href="https://www.screendaily.com/news/china-box-office-falls-23-to-58bn-in-2024/5200502.article" target="_blank">Screen Daily</a></div>
+      <div class="trow"><div class="tyear">2025</div><div class="ttrack"><div class="tfill" style="width:100%;background:#ef4444"></div></div><div class="tnum" style="color:#ef4444">$8B+</div><div class="torig">原始：¥57亿+元预估</div><div class="tnote" style="color:#22d3a0">▲ 哪吒2 $2.21B</div><a class="src" href="https://www.hollywoodreporter.com/movies/movie-features/china-box-office-rebounds-films-gain-global-reach-ne-zha-2-1236422510/" target="_blank">Hollywood Reporter</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2023–2025 代表性票房影片（美元）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">哪吒2 Ne Zha 2<div class="orig">🇨🇳 中国 · 动画/神话 · 2025</div></div><div class="mc mg" style="color:#ef4444">$2.21B<div class="fxs">¥159亿 ÷ 7.19</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/Ne_Zha_2" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">长津湖 Battle at Lake Changjin<div class="orig">🇨🇳 中国 · 战争/爱国 · 2021</div></div><div class="mc mg" style="color:#ef4444">$902M<div class="fxs">¥57.7亿 ÷ 6.40</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_non-English_films" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">满江红 Full River Red<div class="orig">🇨🇳 中国 · 历史/悬疑 · 2023年冠军</div></div><div class="mc mg" style="color:#ef4444">$638M<div class="fxs">¥45.4亿 ÷ 7.11</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://variety.com/2024/film/news/china-box-office-2023-surge-1235860299/amp" target="_blank">Variety</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">4</span></div><div class="mc mt">流浪地球2 The Wandering Earth 2<div class="orig">🇨🇳 中国 · 科幻 · 2023</div></div><div class="mc mg" style="color:#ef4444">$567M<div class="fxs">¥40.3亿 ÷ 7.11</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://variety.com/2024/film/news/china-box-office-2023-surge-1235860299/amp" target="_blank">Variety</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">5</span></div><div class="mc mt">热辣滚烫 Yolo<div class="orig">🇨🇳 中国 · 励志/喜剧 · 2024年冠军</div></div><div class="mc mg" style="color:#ef4444">$473M<div class="fxs">¥34.6亿 ÷ 7.32</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://www.screendaily.com/news/china-box-office-falls-23-to-58bn-in-2024/5200502.article" target="_blank">Screen Daily</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★</span></div><div class="mc mt">Fast X（速度与激情10）<div class="orig">🇺🇸 美国 · 动作 · 2023进口冠军</div></div><div class="mc mg" style="color:#60a5fa">$139M<div class="fxs">¥9.85亿 ÷ 7.11</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://variety.com/2024/film/news/china-box-office-2023-surge-1235860299/amp" target="_blank">Variety</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="india" style="color:#f97316">🇮🇳 India · 印度 · 亚洲 #2</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">亚洲 #2 · 全球产量 #2</div>
+      <div class="country-tag" style="color:#f97316">South Asia · Multi-Language Cinema</div>
+      <div class="country-name" style="color:#f97316">印度</div>
+      <div class="country-sub">全球第二大电影产量国，年产逾1,800部，宝莱坞+南印度多语言院线生态，2025年创历史票房新高。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#f97316">14.5亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/india-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#f97316">$1.50B</div><div class="stat-key">2023年院线总票房</div><div class="stat-orig">₹12,226 Cr ÷ ₹81.7/$ ≈ $1.50B</div><a class="src" href="https://www.ormaxmedia.com/insights/stories/the-ormax-box-office-2024-report.html" target="_blank">Ormax Media 2024</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#f97316">$1.41B</div><div class="stat-key">2024年院线总票房（史上第二）</div><div class="stat-orig">₹11,833 Cr ÷ ₹83.9/$ ≈ $1.41B</div><a class="src" href="https://www.ormaxmedia.com/insights/stories/the-ormax-box-office-2024-report.html" target="_blank">Ormax Media 2024</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#f97316">$1.59B</div><div class="stat-key">2025年院线总票房（历史新高）</div><div class="stat-orig">₹13,395 Cr ÷ ₹84.2/$ ≈ $1.59B</div><a class="src" href="https://www.hollywoodreporterindia.com/features/insight/2025-india-box-office-crosses-historic-13000-crore" target="_blank">Hollywood Reporter India</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:94%;background:#f97316;opacity:.6"></div></div><div class="tnum" style="color:#f97316">$1.50B</div><div class="torig">原始：₹12,226 Cr</div><div class="tnote">当时历史最高</div><a class="src" href="https://www.ormaxmedia.com/insights/stories/the-ormax-box-office-2024-report.html" target="_blank">Ormax Media</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:89%;background:#f97316;opacity:.8"></div></div><div class="tnum" style="color:#f97316">$1.41B</div><div class="torig">原始：₹11,833 Cr</div><div class="tnote">−6% · 史上第二</div><a class="src" href="https://www.ormaxmedia.com/insights/stories/the-ormax-box-office-2024-report.html" target="_blank">Ormax Media</a></div>
+      <div class="trow"><div class="tyear">2025</div><div class="ttrack"><div class="tfill" style="width:100%;background:#f97316"></div></div><div class="tnum" style="color:#f97316">$1.59B</div><div class="torig">原始：₹13,395 Cr</div><div class="tnote" style="color:#22d3a0">▲ 历史新高</div><a class="src" href="https://www.hollywoodreporterindia.com/features/insight/2025-india-box-office-crosses-historic-13000-crore" target="_blank">HRI 2025</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2024年 Top 10（国内票房，美元）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">Pushpa 2: The Rule<div class="orig">🇮🇳 印度 · Telugu · 动作/犯罪</div></div><div class="mc mg" style="color:#f97316">$164M<div class="fxs">₹1,381 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">Kalki 2898 AD<div class="orig">🇮🇳 印度 · Telugu · 科幻/史诗</div></div><div class="mc mg" style="color:#f97316">$95M<div class="fxs">₹800 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">Stree 2<div class="orig">🇮🇳 印度 · Hindi · 恐怖/喜剧</div></div><div class="mc mg" style="color:#f97316">$88M<div class="fxs">₹740 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">4</span></div><div class="mc mt">Devara: Part 1<div class="orig">🇮🇳 印度 · Telugu · 动作/剧情</div></div><div class="mc mg" style="color:#f97316">$39M<div class="fxs">₹329 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">5</span></div><div class="mc mt">Bhool Bhulaiyaa 3<div class="orig">🇮🇳 印度 · Hindi · 恐怖/喜剧</div></div><div class="mc mg" style="color:#f97316">$39M<div class="fxs">₹328 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">6</span></div><div class="mc mt">Singham Again<div class="orig">🇮🇳 印度 · Hindi · 动作</div></div><div class="mc mg" style="color:#f97316">$38M<div class="fxs">₹316 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">7</span></div><div class="mc mt">The Greatest of All Time<div class="orig">🇮🇳 印度 · Tamil · 动作/科幻</div></div><div class="mc mg" style="color:#f97316">$36M<div class="fxs">₹305 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">8</span></div><div class="mc mt">Amaran<div class="orig">🇮🇳 印度 · Tamil · 战争/传记</div></div><div class="mc mg" style="color:#f97316">$30M<div class="fxs">₹252 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">9</span></div><div class="mc mt">Fighter<div class="orig">🇮🇳 印度 · Hindi · 动作</div></div><div class="mc mg" style="color:#f97316">$29M<div class="fxs">₹245 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">10</span></div><div class="mc mt">Hanu-Man<div class="orig">🇮🇳 印度 · Telugu · 超级英雄</div></div><div class="mc mg" style="color:#f97316">$29M<div class="fxs">₹243 Cr ÷ 84</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_India" target="_blank">Wikipedia</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="indonesia" style="color:#60a5fa">🇮🇩 Indonesia · 印度尼西亚 · 亚洲 #3</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">亚洲 #3 · 东南亚最大院线</div>
+      <div class="country-tag" style="color:#60a5fa">Southeast Asia · Local Horror Powerhouse</div>
+      <div class="country-name" style="color:#60a5fa">印度尼西亚</div>
+      <div class="country-sub">东南亚最大院线市场，2024年全球入场量第9（1.27亿），本土恐怖/喜剧主导65%份额，$2–3低票价维持高上座率。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#60a5fa">2.79亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/indonesia-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#60a5fa">$190M</div><div class="stat-key">2022年院线票房</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety / JAFF–Cinepoint</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#60a5fa">$280M</div><div class="stat-key">2023年院线票房（估算 +47%）</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety / JAFF</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#60a5fa">$392M</div><div class="stat-key">2024年院线票房（全球第9入场量）</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety / JAFF</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2022–2024</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2022</div><div class="ttrack"><div class="tfill" style="width:48%;background:#60a5fa;opacity:.6"></div></div><div class="tnum" style="color:#60a5fa">$190M</div><div class="torig">本土片爆发元年</div><div class="tnote">本土片爆发元年</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety</a></div>
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:71%;background:#60a5fa;opacity:.8"></div></div><div class="tnum" style="color:#60a5fa">$280M</div><div class="torig">估算 +47%</div><div class="tnote">+47% 估算</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:100%;background:#60a5fa"></div></div><div class="tnum" style="color:#60a5fa">$392M</div><div class="torig">全球第9入场量</div><div class="tnote" style="color:#22d3a0">▲ 全球第9</div><a class="src" href="https://variety.com/2025/film/news/indonesia-film-sector-regional-breakout-report-1236596122/" target="_blank">Variety / JAFF</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">历史最高入场量 Top 10（含美元票房估算）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">入场人次 / USD估算</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">Agak Laen: Menyala Pantiku!<div class="orig">🇮🇩 印尼 · 喜剧/恐怖 · 2025</div></div><div class="mc mg" style="color:#60a5fa">10,980,933<div class="fxs">~$33M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">Avengers: Endgame<div class="orig">🇺🇸 美国 · 超级英雄 MCU · 2019</div></div><div class="mc mg" style="color:#60a5fa">10,976,338<div class="fxs">~$33M est.</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">Jumbo<div class="orig">🇮🇩 印尼 · 动画/家庭 · 2025 史上最卖座动画</div></div><div class="mc mg" style="color:#60a5fa">10,233,002<div class="fxs">~$31M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://databoks.katadata.co.id/en/technology-telecommunications/statistics/6808c5a8b2eea/jumbo-joins-the-ranks-of-indonesias-highest-grossing-films" target="_blank">Databoks</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">4</span></div><div class="mc mt">KKN di Desa Penari<div class="orig">🇮🇩 印尼 · 恐怖 · 2022 曾为历史冠军</div></div><div class="mc mg" style="color:#60a5fa">10,061,033<div class="fxs">~$30M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">5</span></div><div class="mc mt">Agak Laen<div class="orig">🇮🇩 印尼 · 喜剧/恐怖 · 2024</div></div><div class="mc mg" style="color:#60a5fa">9,126,607<div class="fxs">~$27M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">6</span></div><div class="mc mt">Avengers: Infinity War<div class="orig">🇺🇸 美国 · 超级英雄 MCU · 2018</div></div><div class="mc mg" style="color:#60a5fa">8,220,812<div class="fxs">~$25M est.</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">7</span></div><div class="mc mt">Spider-Man: No Way Home<div class="orig">🇺🇸 美国 · 超级英雄 MCU · 2021</div></div><div class="mc mg" style="color:#60a5fa">8,215,014<div class="fxs">~$25M est.</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">8</span></div><div class="mc mt">Avatar: The Way of Water<div class="orig">🇺🇸 美国 · 科幻/冒险 · 2022</div></div><div class="mc mg" style="color:#60a5fa">7,096,798<div class="fxs">~$21M est.</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">9</span></div><div class="mc mt">Warkop DKI Reborn: Jangkrik Boss! Pt.1<div class="orig">🇮🇩 印尼 · 喜剧 · 2016</div></div><div class="mc mg" style="color:#60a5fa">6,858,616<div class="fxs">~$21M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">10</span></div><div class="mc mt">Satan's Slaves 2: Communion<div class="orig">🇮🇩 印尼 · 恐怖 · 2022</div></div><div class="mc mg" style="color:#60a5fa">6,391,982<div class="fxs">~$19M est.</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_films_in_Indonesia" target="_blank">Wikipedia</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ AFRICA ════ -->
+<div class="continent-divider" id="africa">
+  <div><div class="continent-label" style="color:#22d3a0">非洲</div><div class="continent-sub">全球增速最快院线地区 · CAGR 5.76% · 2024总规模$352M</div></div>
+  <div class="continent-rank">
+    <span class="rank-pill" style="color:#a3e635;border-color:#a3e635">#1 南非 $64.7M</span>
+    <span class="rank-pill" style="color:#e879f9;border-color:#e879f9">#2 埃及 ~$50M</span>
+    <span class="rank-pill" style="color:#22d3a0;border-color:#22d3a0">#3 尼日利亚 ~$37M</span>
+  </div>
+</div>
+
+<div class="dlabel" id="nigeria" style="color:#22d3a0">🇳🇬 Nigeria · 尼日利亚 · 非洲产量 #1 · 增速最快</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">非洲产量 #1 · 全球第三大产量国</div>
+      <div class="country-tag" style="color:#22d3a0">West Africa · Nollywood</div>
+      <div class="country-name" style="color:#22d3a0">尼日利亚</div>
+      <div class="country-sub">年产逾1,600部，2025年Nollywood首次（49.4%）超越好莱坞（48.8%）成为本国院线最大票仓，创历史里程碑。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#22d3a0">2.24亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/nigeria-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#22d3a0">$5.3M</div><div class="stat-key">2023年西非院线票房</div><div class="stat-orig">₦7.4B ÷ ₦1,400/$ ≈ $5.3M（2023年均价）</div><a class="src" href="https://businessdayintelligence.ng/the-top-grossing-films-of-2023-2024/" target="_blank">BusinessDay Intelligence</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#22d3a0">$7.5M</div><div class="stat-key">2024年西非院线票房</div><div class="stat-orig">₦11.58B ÷ ₦1,550/$ ≈ $7.5M</div><a class="src" href="https://nairametrics.com/2026/02/03/nigerian-box-office-eyes-n20-billion-revenue-in-2026-report/" target="_blank">Nairametrics / FilmOne</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#22d3a0">$9.75M</div><div class="stat-key">2025年西非院线票房（+34.7% · 历史新高）</div><div class="stat-orig">₦15.6B ÷ ₦1,600/$ ≈ $9.75M（含加纳、利比里亚）</div><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay / FilmOne + Comscore</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">西非院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:54%;background:#22d3a0;opacity:.6"></div></div><div class="tnum" style="color:#22d3a0">$5.3M</div><div class="torig">₦7.4B · Nolly 39%</div><div class="tnote">Nollywood 39%</div><a class="src" href="https://businessdayintelligence.ng/the-top-grossing-films-of-2023-2024/" target="_blank">BusinessDay</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:77%;background:#22d3a0;opacity:.8"></div></div><div class="tnum" style="color:#22d3a0">$7.5M</div><div class="torig">₦11.58B · Nolly 46%</div><div class="tnote">Nollywood 46%</div><a class="src" href="https://nairametrics.com/2026/02/03/nigerian-box-office-eyes-n20-billion-revenue-in-2026-report/" target="_blank">Nairametrics</a></div>
+      <div class="trow"><div class="tyear">2025</div><div class="ttrack"><div class="tfill" style="width:100%;background:#22d3a0"></div></div><div class="tnum" style="color:#22d3a0">$9.75M</div><div class="torig">₦15.6B · Nolly 49.4%</div><div class="tnote" style="color:#22d3a0">▲ +34.7% 新纪录</div><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay / FilmOne</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2025年 Top 8 院线影片（美元）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">Behind The Scenes<div class="orig">🇳🇬 尼日利亚 · 喜剧/剧情</div></div><div class="mc mg" style="color:#22d3a0">$1.72M<div class="fxs">₦2,759M ÷ 1,600</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_highest-grossing_Nigerian_films" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">Sinners<div class="orig">🇺🇸 美国 · 恐怖/惊悚 (Ryan Coogler)</div></div><div class="mc mg" style="color:#22d3a0">$485K<div class="fxs">₦775.8M ÷ 1,600</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay NG</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">Everybody Loves Jenifa<div class="orig">🇳🇬 尼日利亚 · 喜剧 (Funke Akindele)</div></div><div class="mc mg" style="color:#22d3a0">$474K<div class="fxs">₦758.5M ÷ 1,600</div></div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay NG</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">4</span></div><div class="mc mt">Superman<div class="orig">🇺🇸 美国 · 超级英雄 DCU (James Gunn)</div></div><div class="mc mg" style="color:#22d3a0">$308K<div class="fxs">₦493M ÷ 1,600</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay NG</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">5</span></div><div class="mc mt">Fantastic Four<div class="orig">🇺🇸 美国 · 超级英雄 MCU</div></div><div class="mc mg" style="color:#22d3a0">$306K<div class="fxs">₦488.8M ÷ 1,600</div></div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://businessday.ng/life-arts/article/top-10-highest-grossing-films-in-nigerian-cinemas-for-2025/" target="_blank">BusinessDay NG</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">6</span></div><div class="mc mt">Gingerrr<div class="orig">🇳🇬 尼日利亚 · 喜剧/动作</div></div><div class="mc mg" style="color:#22d3a0">—</div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://nairametrics.com/2026/02/03/nigerian-box-office-eyes-n20-billion-revenue-in-2026-report/" target="_blank">Nairametrics</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">7</span></div><div class="mc mt">Oversabi Aunty<div class="orig">🇳🇬 尼日利亚 · 喜剧</div></div><div class="mc mg" style="color:#22d3a0">—</div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://nairametrics.com/2026/02/03/nigerian-box-office-eyes-n20-billion-revenue-in-2026-report/" target="_blank">Nairametrics</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">8</span></div><div class="mc mt">Mission: Impossible – The Final Reckoning<div class="orig">🇺🇸 美国 · 动作/谍战</div></div><div class="mc mg" style="color:#22d3a0">—</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://nairametrics.com/2026/02/03/nigerian-box-office-eyes-n20-billion-revenue-in-2026-report/" target="_blank">Nairametrics</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="egypt" style="color:#e879f9">🇪🇬 Egypt · 埃及 · 非洲 #2</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">非洲 #2 · 北非最大市场</div>
+      <div class="country-tag" style="color:#e879f9">North Africa · Arabic Language Cinema</div>
+      <div class="country-name" style="color:#e879f9">埃及</div>
+      <div class="country-sub">北非及阿拉伯世界最大电影市场，2025年Top 10有8部本土片，喜剧类型强势主导，票房正超越疫情前水平。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#e879f9">1.07亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/egypt-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#e879f9">$45M</div><div class="stat-key">2023年院线票房（估算）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/egypt" target="_blank">Statista · Box Office Egypt</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#e879f9">$48M</div><div class="stat-key">2024年院线票房（估算）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/egypt" target="_blank">Statista</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#e879f9">~$50M</div><div class="stat-key">2025年院线票房（超越疫情前）</div><a class="src" href="https://www.screendaily.com/news/egyptian-box-office-set-to-surpass-pre-covid-levels-in-2025/5211272.article" target="_blank">Screen Daily · Egypt BO 2025</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:80%;background:#e879f9;opacity:.6"></div></div><div class="tnum" style="color:#e879f9">$45M</div><div class="torig">疫情后持续回升</div><div class="tnote">本土喜剧主导</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/egypt" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:88%;background:#e879f9;opacity:.8"></div></div><div class="tnum" style="color:#e879f9">$48M</div><div class="torig">增长持续</div><div class="tnote">本土片超80%</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/egypt" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2025</div><div class="ttrack"><div class="tfill" style="width:100%;background:#e879f9"></div></div><div class="tnum" style="color:#e879f9">~$50M</div><div class="torig">超越疫情前水平</div><div class="tnote" style="color:#22d3a0">▲ 超疫情前</div><a class="src" href="https://www.screendaily.com/news/egyptian-box-office-set-to-surpass-pre-covid-levels-in-2025/5211272.article" target="_blank">Screen Daily</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2025年 Top 3 院线影片（本土片强势主导）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">Siko Siko<div class="orig">🇪🇬 埃及 · 喜剧 · Omar El Mohandes导演</div></div><div class="mc mg" style="color:#e879f9">$3.7M</div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://www.screendaily.com/news/egyptian-box-office-set-to-surpass-pre-covid-levels-in-2025/5211272.article" target="_blank">Screen Daily</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2–7</span></div><div class="mc mt">本土埃及喜剧/剧情片（另6部）<div class="orig">🇪🇬 埃及 · 喜剧/剧情 · 明星主导</div></div><div class="mc mg" style="color:#e879f9">Top10 占8席</div><div class="mc"><span class="bdg dom">国产</span></div><div class="mc"><a class="src" href="https://www.screendaily.com/news/egyptian-box-office-set-to-surpass-pre-covid-levels-in-2025/5211272.article" target="_blank">Screen Daily</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">8</span></div><div class="mc mt">F1 The Movie<div class="orig">🇺🇸 美国 · 运动/动作 · Brad Pitt · 最高进口片</div></div><div class="mc mg" style="color:#60a5fa">$1.2M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.screendaily.com/news/egyptian-box-office-set-to-surpass-pre-covid-levels-in-2025/5211272.article" target="_blank">Screen Daily</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="southafrica" style="color:#a3e635">🇿🇦 South Africa · 南非 · 非洲收入 #1</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">非洲票房收入 #1 · 均价最高</div>
+      <div class="country-tag" style="color:#a3e635">Southern Africa · Hollywood-Dominated</div>
+      <div class="country-name" style="color:#a3e635">南非</div>
+      <div class="country-sub">非洲单位票价最高（均价$18.27/张），院线以好莱坞进口片为主，25%制作激励吸引大量国际合拍项目。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#a3e635">6,100万</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/south-africa-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a3e635">$60M</div><div class="stat-key">2023年院线票房（估算）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista · Box Office SA</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a3e635">$62M</div><div class="stat-key">2024年院线票房（均价$18.27）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a3e635">$64.7M</div><div class="stat-key">2025年院线票房预测（CAGR 4.72%）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:86%;background:#a3e635;opacity:.6"></div></div><div class="tnum" style="color:#a3e635">$60M</div><div class="torig">好莱坞主导</div><div class="tnote">好莱坞主导</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:90%;background:#a3e635;opacity:.8"></div></div><div class="tnum" style="color:#a3e635">$62M</div><div class="torig">均价$18.27/张</div><div class="tnote">均价最高非洲市场</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2025F</div><div class="ttrack"><div class="tfill" style="width:100%;background:#a3e635"></div></div><div class="tnum" style="color:#a3e635">$64.7M</div><div class="torig">CAGR 4.72%预测</div><div class="tnote" style="color:#22d3a0">▲ 预测值</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2023–2024 代表性院线影片（好莱坞主导）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★23</span></div><div class="mc mt">Barbie<div class="orig">🇺🇸 美国 · 喜剧/奇幻 · 2023年冠军</div></div><div class="mc mg" style="color:#a3e635">年度冠军</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★24</span></div><div class="mc mt">Inside Out 2<div class="orig">🇺🇸 美国 · 动画/家庭 · 2024年冠军</div></div><div class="mc mg" style="color:#a3e635">年度冠军</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/south-africa" target="_blank">Statista</a></div></div>
+      <div class="mrow"><div class="mc note-row">📌 南非院线好莱坞主导。25%制作激励吸引国际合拍（黑豹等在此取景）。本土片有小众市场但未进年度Top 10。<a class="src" href="https://blog.castandcrew.com/international-markets" target="_blank">Cast & Crew</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ LATIN AMERICA ════ -->
+<div class="continent-divider" id="latam">
+  <div><div class="continent-label" style="color:#34d399">拉丁美洲</div><div class="continent-sub">好莱坞主导 · 本土片渗透率分化 · 三国合计约$1.09B</div></div>
+  <div class="continent-rank">
+    <span class="rank-pill" style="color:#a78bfa;border-color:#a78bfa">#1 墨西哥 $867M</span>
+    <span class="rank-pill" style="color:#34d399;border-color:#34d399">#2 巴西 $467M</span>
+    <span class="rank-pill" style="color:#38bdf8;border-color:#38bdf8">#3 阿根廷 $118M</span>
+  </div>
+</div>
+
+<div class="dlabel" id="brazil" style="color:#34d399">🇧🇷 Brazil · 巴西 · 拉美 #2</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">拉美 #2（票房） · 全球前10</div>
+      <div class="country-tag" style="color:#34d399">Latin America · Hollywood-Led Cinema</div>
+      <div class="country-name" style="color:#34d399">巴西</div>
+      <div class="country-sub">拉美最大人口市场，好莱坞主导85%+院线份额，本土片约10–15%，CAGR 5.19%预计2029年达$601M。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#34d399">2.16亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/brazil-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#34d399">$384M</div><div class="stat-key">2023年院线总收入</div><div class="stat-orig">R$2.23B ÷ R$5.8/$ ≈ $384M</div><a class="src" href="https://www.statista.com/statistics/255396/box-office-revenue-in-brazil/" target="_blank">Statista / ANCINE</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#34d399">$466.8M</div><div class="stat-key">2024年院线票房</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/brazil" target="_blank">Statista · Box Office Brazil</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#34d399">$601M</div><div class="stat-key">2029年院线票房预测（CAGR 5.19%）</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/brazil" target="_blank">Statista</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:64%;background:#34d399;opacity:.6"></div></div><div class="tnum" style="color:#34d399">$384M</div><div class="torig">R$2.23B ÷ 5.8</div><div class="tnote">+22.5% YoY</div><a class="src" href="https://www.statista.com/statistics/255396/box-office-revenue-in-brazil/" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:78%;background:#34d399;opacity:.8"></div></div><div class="tnum" style="color:#34d399">$466.8M</div><div class="torig">Statista USD直接数据</div><div class="tnote">CAGR 5.19%</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/brazil" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2029F</div><div class="ttrack"><div class="tfill" style="width:100%;background:#34d399"></div></div><div class="tnum" style="color:#34d399">$601M</div><div class="torig">Statista预测值</div><div class="tnote" style="color:#22d3a0">▲ 预测值</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/brazil" target="_blank">Statista</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2025年 Top 3 院线影片（美元）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">A Minecraft Movie<div class="orig">🇺🇸 美国 · 动画/冒险</div></div><div class="mc mg" style="color:#34d399">$5.8M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2025_box_office_number-one_films_in_Brazil" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">Thunderbolts*<div class="orig">🇺🇸 美国 · 超级英雄 MCU</div></div><div class="mc mg" style="color:#34d399">$3.94M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2025_box_office_number-one_films_in_Brazil" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">Snow White<div class="orig">🇺🇸 美国 · 奇幻/歌舞</div></div><div class="mc mg" style="color:#34d399">$2.4M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2025_box_office_number-one_films_in_Brazil" target="_blank">Wikipedia</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="mexico" style="color:#a78bfa">🇲🇽 Mexico · 墨西哥 · 拉美 #1（票房）</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">拉美 #1（票房） · 全球前6院线市场</div>
+      <div class="country-tag" style="color:#a78bfa">Latin America · Top Global Cinema Market</div>
+      <div class="country-name" style="color:#a78bfa">墨西哥</div>
+      <div class="country-sub">全球前六大院线市场（2022年售出1.818亿张票），本土片院线份额极低约5%，好莱坞进口片长期主导全部Top 10席位。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#a78bfa">1.29亿</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/mexico-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a78bfa">$667M</div><div class="stat-key">2022年院线总收入（1.818亿张票）</div><div class="stat-orig">MXN 12B ÷ MXN 18/$ ≈ $667M</div><a class="src" href="https://www.statista.com/statistics/253517/box-office-revenue-in-mexico/" target="_blank">Statista / Canacine</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a78bfa">$867M</div><div class="stat-key">2023年院线总收入（+30% YoY）</div><div class="stat-orig">MXN 15.6B ÷ MXN 18/$ ≈ $867M</div><a class="src" href="https://www.statista.com/statistics/253517/box-office-revenue-in-mexico/" target="_blank">Statista / Canacine</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#a78bfa">~5%</div><div class="stat-key">本土片院线份额（2023年）</div><a class="src" href="https://www.statista.com/statistics/223203/share-of-domestic-productions-in-the-box-office-revenue-in-mexico/" target="_blank">Statista / Canacine</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2021–2023</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2021</div><div class="ttrack"><div class="tfill" style="width:38%;background:#a78bfa;opacity:.5"></div></div><div class="tnum" style="color:#a78bfa">$333M</div><div class="torig">MXN 6B ÷ 18</div><div class="tnote">疫情恢复期</div><a class="src" href="https://www.statista.com/statistics/253517/box-office-revenue-in-mexico/" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2022</div><div class="ttrack"><div class="tfill" style="width:77%;background:#a78bfa;opacity:.8"></div></div><div class="tnum" style="color:#a78bfa">$667M</div><div class="torig">MXN 12B ÷ 18</div><div class="tnote">1.818亿张票</div><a class="src" href="https://www.statista.com/statistics/253517/box-office-revenue-in-mexico/" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:100%;background:#a78bfa"></div></div><div class="tnum" style="color:#a78bfa">$867M</div><div class="torig">MXN 15.6B ÷ 18</div><div class="tnote" style="color:#22d3a0">▲ +30%</div><a class="src" href="https://www.statista.com/statistics/253517/box-office-revenue-in-mexico/" target="_blank">Statista</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2023年 Top 3 最多观看影片（Canacine · 均为进口）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">售票数</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">1</span></div><div class="mc mt">The Super Mario Bros. Movie<div class="orig">🇺🇸 美国 · 动画/冒险</div></div><div class="mc mg" style="color:#a78bfa">22.7M张票</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.statista.com/statistics/950578/most-viewed-film-productions-mexico/" target="_blank">Statista / Canacine</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">2</span></div><div class="mc mt">Barbie<div class="orig">🇺🇸 美国 · 喜剧/奇幻</div></div><div class="mc mg" style="color:#a78bfa">12.9M张票</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.statista.com/statistics/950578/most-viewed-film-productions-mexico/" target="_blank">Statista / Canacine</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">3</span></div><div class="mc mt">Fast X (Fast &amp; Furious 10)<div class="orig">🇺🇸 美国 · 动作</div></div><div class="mc mg" style="color:#a78bfa">9.7M张票</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://www.statista.com/statistics/950578/most-viewed-film-productions-mexico/" target="_blank">Statista / Canacine</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="dlabel" id="argentina" style="color:#38bdf8">🇦🇷 Argentina · 阿根廷 · 拉美 #3</div>
+<section class="country-section">
+  <div class="country-header">
+    <div class="chl">
+      <div class="country-rank-badge">拉美 #3 · CAGR 5.15%</div>
+      <div class="country-tag" style="color:#38bdf8">Latin America · Hollywood + Local Arthouse</div>
+      <div class="country-name" style="color:#38bdf8">阿根廷</div>
+      <div class="country-sub">拉美第三大院线市场，好莱坞进口片主导，本土片有稳定受众，CAGR 5.15%预计2029年达$151.7M。</div>
+    </div>
+    <div class="chr">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val" style="color:#38bdf8">4,630万</div><div class="stat-key">人口（2025）</div><a class="src" href="https://www.worldometers.info/world-population/argentina-population/" target="_blank">worldometers.info</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#38bdf8">~$85M</div><div class="stat-key">2023年院线票房（估算）</div><a class="src" href="https://en.wikipedia.org/wiki/List_of_2023_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia · Argentina BO 2023</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#38bdf8">$118M</div><div class="stat-key">2024年院线票房</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/argentina" target="_blank">Statista · Box Office Argentina</a></div>
+        <div class="stat-item"><div class="stat-val" style="color:#38bdf8">$151.7M</div><div class="stat-key">2029年院线票房预测</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/argentina" target="_blank">Statista</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="trend-section">
+    <div class="slabel">院线票房三年趋势（美元）· 2023–2025</div>
+    <div class="tbars">
+      <div class="trow"><div class="tyear">2023</div><div class="ttrack"><div class="tfill" style="width:56%;background:#38bdf8;opacity:.6"></div></div><div class="tnum" style="color:#38bdf8">$85M</div><div class="torig">Barbie年度冠军</div><div class="tnote">Barbie年度冠军</div><a class="src" href="https://en.wikipedia.org/wiki/List_of_2023_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div>
+      <div class="trow"><div class="tyear">2024</div><div class="ttrack"><div class="tfill" style="width:100%;background:#38bdf8"></div></div><div class="tnum" style="color:#38bdf8">$118M</div><div class="torig">Statista USD直接数据</div><div class="tnote">Inside Out 2冠军</div><a class="src" href="https://www.statista.com/outlook/amo/media/cinema/box-office/argentina" target="_blank">Statista</a></div>
+      <div class="trow"><div class="tyear">2025</div><div class="ttrack"><div class="tfill" style="width:92%;background:#38bdf8;opacity:.85"></div></div><div class="tnum" style="color:#38bdf8">~$108M</div><div class="torig">经济压力下小幅回落</div><div class="tnote">Lilo &amp; Stitch冠军</div><a class="src" href="https://en.wikipedia.org/wiki/List_of_2025_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div>
+    </div>
+  </div>
+  <div class="movies-section">
+    <div class="slabel" style="margin-bottom:16px">2023–2025 年度冠军影片（美元）</div>
+    <div class="mgrid">
+      <div class="mrow hdr"><div class="mc">#</div><div class="mc">片名</div><div class="mc">开幕周末票房 USD</div><div class="mc">类型</div><div class="mc">来源</div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★23</span></div><div class="mc mt">Barbie<div class="orig">🇺🇸 美国 · 喜剧/奇幻 · 2023年冠军</div></div><div class="mc mg" style="color:#38bdf8">$4.6M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2023_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★24</span></div><div class="mc mt">Inside Out 2<div class="orig">🇺🇸 美国 · 动画/家庭 · 2024年冠军</div></div><div class="mc mg" style="color:#38bdf8">$5.94M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">★25</span></div><div class="mc mt">Lilo &amp; Stitch<div class="orig">🇺🇸 美国 · 动画/真人 · 2025年冠军</div></div><div class="mc mg" style="color:#38bdf8">$5.42M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2025_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div></div>
+      <div class="mrow"><div class="mc"><span class="rnk">4</span></div><div class="mc mt">Deadpool &amp; Wolverine<div class="orig">🇺🇸 美国 · 超级英雄 MCU · 2024</div></div><div class="mc mg" style="color:#38bdf8">$5.58M</div><div class="mc"><span class="bdg imp">进口</span></div><div class="mc"><a class="src" href="https://en.wikipedia.org/wiki/List_of_2024_box_office_number-one_films_in_Argentina" target="_blank">Wikipedia</a></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="footer">
+  <span>全球南方电影市场 · 按大洲分类 · 9国 · 所有货币统一为美元 · 2023–2025</span>
+  <span>汇率：CNY ¥7.19=$1 · INR ₹84=$1 · NGN ₦1,600=$1 · BRL R$5.8=$1 · MXN $18=$1 | 来源：Ormax · FilmOne · Statista · Variety · Screen Daily · Wikipedia · Hollywood Reporter</span>
+</div>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});});
+});
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.tfill').forEach(bar=>{const w=bar.style.width;bar.style.width='0';requestAnimationFrame(()=>{bar.style.width=w;});});
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.3});
+document.querySelectorAll('.trend-section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
